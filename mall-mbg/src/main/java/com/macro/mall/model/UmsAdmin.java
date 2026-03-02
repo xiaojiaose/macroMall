@@ -31,6 +31,9 @@ public class UmsAdmin implements Serializable {
 
     @ApiModelProperty(value = "帐号启用状态：0->禁用；1->启用")
     private Integer status;
+    @ApiModelProperty(value = "店铺id")
+    private Long shopId;
+
 
     private static final long serialVersionUID = 1L;
 
@@ -112,6 +115,12 @@ public class UmsAdmin implements Serializable {
 
     public void setStatus(Integer status) {
         this.status = status;
+    }
+    public Long getShopId() {
+        return shopId;
+    }
+    public void setShopId(Long shopId) {
+        this.shopId = shopId;
     }
 
     @Override

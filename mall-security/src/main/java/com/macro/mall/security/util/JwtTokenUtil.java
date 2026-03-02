@@ -29,6 +29,7 @@ public class JwtTokenUtil {
     private static final Logger LOGGER = LoggerFactory.getLogger(JwtTokenUtil.class);
     private static final String CLAIM_KEY_USERNAME = "sub";
     private static final String CLAIM_KEY_CREATED = "created";
+    private static final String CLAIM_KEY_SHOP_ID = "shopId";
     @Value("${jwt.secret}")
     private String secret;
     @Value("${jwt.expiration}")
@@ -121,6 +122,32 @@ public class JwtTokenUtil {
         return generateToken(claims);
     }
 
+    /**
+     * 根据用户信息生成token(包含shopId)
+     */
+    public String generateToken(UserDetails userDetails, Long shopId) {
+        Map<String, Object> claims = new HashMap<>();
+        claims.put(CLAIM_KEY_USERNAME, userDetails.getUsername());
+        claims.put(CLAIM_KEY_CREATED, new Date());
+        if (shopId != null) {
+            claims.put(CLAIM_KEY_SHOP_ID, shopId);
+        }
+        return generateToken(claims);
+    }
+
+    /**
+     * 从token中获取shopId
+     */
+    public Long getShopIdFromToken(String token) {
+        Long shopId = null;
+        try {
+            Claims claims = getClaimsFromToken(token);
+            shopId = claims.get(CLAIM_KEY_SHOP_ID, Long.class);
+        } catch (Exception e) {
+            LOGGER.info("JWT中获取shopId失败: {}", e.getMessage());
+        }
+        return shopId;
+    }
     /**
      * 当原来的token没过期时是可以刷新的
      *

@@ -60,6 +60,12 @@ public class OmsOrderItem implements Serializable {
     @ApiModelProperty(value = "商品销售属性:[{'key':'颜色','value':'颜色'},{'key':'容量','value':'4G'}]")
     private String productAttr;
 
+    @ApiModelProperty(value = "店铺id")
+    private Long shopId;
+
+    @ApiModelProperty(value = "商品总价")
+    private BigDecimal totalPrice;
+
     private static final long serialVersionUID = 1L;
 
     public Long getId() {
@@ -228,6 +234,25 @@ public class OmsOrderItem implements Serializable {
 
     public void setProductAttr(String productAttr) {
         this.productAttr = productAttr;
+    }
+
+    public Long getShopId() {
+        return shopId;
+    }
+    public void setShopId(Long shopId) {
+        this.shopId = shopId;
+    }
+    public BigDecimal getTotalPrice() {
+        return totalPrice;
+    }
+    public void setTotalPrice(BigDecimal totalPrice) {
+        this.totalPrice = totalPrice;
+    }
+    public Integer getQuantity() {
+        return productQuantity;
+    }
+    public void setQuantity(Integer quantity) {
+        this.productQuantity = quantity;
     }
 
     @Override

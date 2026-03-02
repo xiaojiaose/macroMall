@@ -1,3 +1,5 @@
+server:
+  port: 8080
 spring:
   application:
     name: mall-admin
@@ -45,6 +47,8 @@ secure:
       - /actuator/**
       - /druid/**
       - /admin/login
+      - /shop/login
+
       - /admin/register
       - /admin/info
       - /admin/logout

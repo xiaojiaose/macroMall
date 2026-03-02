@@ -107,9 +107,52 @@ public class UmsAdminServiceImpl implements UmsAdminService {
             if(!userDetails.isEnabled()){
                 Asserts.fail("帐号已被禁用");
             }
+            UmsAdmin admin = getAdminByUsername(username);
+            if (admin != null && admin.getShopId() != null) {
+                Asserts.fail("Merchant accounts cannot log in to the platform portal");
+            }
             UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
             SecurityContextHolder.getContext().setAuthentication(authentication);
-            token = jwtTokenUtil.generateToken(userDetails);
+            
+            // 获取用户对应的shopId
+            Long shopId = admin != null ? admin.getShopId() : null;
+            
+            // 生成token(包含shopId)
+            token = jwtTokenUtil.generateToken(userDetails, shopId);
+            
+//            updateLoginTimeByUsername(username);
+            insertLoginLog(username);
+        } catch (AuthenticationException e) {
+            LOGGER.warn("登录异常:{}", e.getMessage());
+        }
+        return token;
+    }
+
+    @Override
+    public String shopLogin(String username, String password) {
+        String token = null;
+        //密码需要客户端加密后传递
+        try {
+            UserDetails userDetails = loadUserByUsername(username);
+            if(!passwordEncoder.matches(password,userDetails.getPassword())){
+                Asserts.fail("密码不正确");
+            }
+            if(!userDetails.isEnabled()){
+                Asserts.fail("帐号已被禁用");
+            }
+            UmsAdmin admin = getAdminByUsername(username);
+            if (admin == null || admin.getShopId() == null) {
+                Asserts.fail("Platform accounts cannot log in to the merchant portal");
+            }
+            UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+            
+            // 获取用户对应的shopId
+            Long shopId = admin.getShopId();
+            
+            // 生成token(包含shopId)
+            token = jwtTokenUtil.generateToken(userDetails, shopId);
+            
 //            updateLoginTimeByUsername(username);
             insertLoginLog(username);
         } catch (AuthenticationException e) {

@@ -1,6 +1,8 @@
 package com.macro.mall.config;
 
+import com.macro.mall.component.ShopDataScopeInterceptor;
 import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
@@ -12,4 +14,13 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @EnableTransactionManagement
 @MapperScan({"com.macro.mall.mapper","com.macro.mall.dao"})
 public class MyBatisConfig {
+
+    /**
+     * 配置数据隔离拦截器
+     * 商户用户查询时自动添加shop_id过滤
+     */
+    @Bean
+    public ShopDataScopeInterceptor shopDataScopeInterceptor() {
+        return new ShopDataScopeInterceptor();
+    }
 }

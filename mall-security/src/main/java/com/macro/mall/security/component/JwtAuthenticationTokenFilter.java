@@ -1,5 +1,6 @@
 package com.macro.mall.security.component;
 
+import com.macro.mall.common.util.ShopContextHolder;
 import com.macro.mall.security.util.JwtTokenUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,21 +38,33 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain chain) throws ServletException, IOException {
-        String authHeader = request.getHeader(this.tokenHeader);
-        if (authHeader != null && authHeader.startsWith(this.tokenHead)) {
-            String authToken = authHeader.substring(this.tokenHead.length());// The part after "Bearer "
-            String username = jwtTokenUtil.getUserNameFromToken(authToken);
-            LOGGER.info("checking username:{}", username);
-            if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                UserDetails userDetails = this.userDetailsService.loadUserByUsername(username);
-                if (jwtTokenUtil.validateToken(authToken, userDetails)) {
-                    UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    LOGGER.info("authenticated user:{}", username);
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
+        try {
+            String authHeader = request.getHeader(this.tokenHeader);
+            if (authHeader != null && authHeader.startsWith(this.tokenHead)) {
+                String authToken = authHeader.substring(this.tokenHead.length());// The part after "Bearer "
+                String username = jwtTokenUtil.getUserNameFromToken(authToken);
+                LOGGER.info("checking username:{}", username);
+                if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                    UserDetails userDetails = this.userDetailsService.loadUserByUsername(username);
+                    if (jwtTokenUtil.validateToken(authToken, userDetails)) {
+                        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                        authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                        LOGGER.info("authenticated user:{}", username);
+                        SecurityContextHolder.getContext().setAuthentication(authentication);
+                        
+                        // 提取shopId并设置到ShopContextHolder
+                        Long shopId = jwtTokenUtil.getShopIdFromToken(authToken);
+                        if (shopId != null) {
+                            ShopContextHolder.setShopId(shopId);
+                            LOGGER.info("Set shopId in context: {}", shopId);
+                        }
+                    }
                 }
             }
+            chain.doFilter(request, response);
+        } finally {
+            // 请求结束后清理ThreadLocal,防止内存泄漏
+            ShopContextHolder.clear();
         }
-        chain.doFilter(request, response);
     }
 }

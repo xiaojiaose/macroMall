@@ -135,6 +135,12 @@ public class OmsOrder implements Serializable {
 
     @ApiModelProperty(value = "修改时间")
     private Date modifyTime;
+    @ApiModelProperty(value = "拆单状态：0->未拆单；1->待拆单；2->已拆单")
+    private Integer splitStatus;
+
+    @ApiModelProperty(value = "拆单时间")
+    private Date splitTime;
+
 
     private static final long serialVersionUID = 1L;
 
@@ -489,6 +495,20 @@ public class OmsOrder implements Serializable {
     public void setModifyTime(Date modifyTime) {
         this.modifyTime = modifyTime;
     }
+    public Integer getSplitStatus() {
+        return splitStatus;
+    }
+
+    public void setSplitStatus(Integer splitStatus) {
+        this.splitStatus = splitStatus;
+    }
+    public Date getSplitTime() {
+        return splitTime;
+    }
+    public void setSplitTime(Date splitTime) {
+        this.splitTime = splitTime;
+    }
+
 
     @Override
     public String toString() {

@@ -7,6 +7,7 @@ import com.macro.mall.model.OmsOrder;
 import com.macro.mall.service.OmsOrderService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -30,8 +31,8 @@ public class OmsOrderController {
     @RequestMapping(value = "/list", method = RequestMethod.GET)
     @ResponseBody
     public CommonResult<CommonPage<OmsOrder>> list(OmsOrderQueryParam queryParam,
-                                                   @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
-                                                   @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
+                                                   @ApiParam("每页数量") @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
+                                                   @ApiParam("页码") @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
         List<OmsOrder> orderList = orderService.list(queryParam, pageSize, pageNum);
         return CommonResult.success(CommonPage.restPage(orderList));
     }
@@ -50,7 +51,7 @@ public class OmsOrderController {
     @ApiOperation("批量关闭订单")
     @RequestMapping(value = "/update/close", method = RequestMethod.POST)
     @ResponseBody
-    public CommonResult close(@RequestParam("ids") List<Long> ids, @RequestParam String note) {
+    public CommonResult close(@ApiParam("订单ID数组") @RequestParam("ids") List<Long> ids, @ApiParam("备注") @RequestParam String note) {
         int count = orderService.close(ids, note);
         if (count > 0) {
             return CommonResult.success(count);
@@ -61,7 +62,7 @@ public class OmsOrderController {
     @ApiOperation("批量删除订单")
     @RequestMapping(value = "/delete", method = RequestMethod.POST)
     @ResponseBody
-    public CommonResult delete(@RequestParam("ids") List<Long> ids) {
+    public CommonResult delete(@ApiParam("订单ID数组") @RequestParam("ids") List<Long> ids) {
         int count = orderService.delete(ids);
         if (count > 0) {
             return CommonResult.success(count);
@@ -72,7 +73,7 @@ public class OmsOrderController {
     @ApiOperation("获取订单详情：订单信息、商品信息、操作记录")
     @RequestMapping(value = "/{id}", method = RequestMethod.GET)
     @ResponseBody
-    public CommonResult<OmsOrderDetail> detail(@PathVariable Long id) {
+    public CommonResult<OmsOrderDetail> detail(@ApiParam("订单ID") @PathVariable Long id) {
         OmsOrderDetail orderDetailResult = orderService.detail(id);
         return CommonResult.success(orderDetailResult);
     }
@@ -102,9 +103,9 @@ public class OmsOrderController {
     @ApiOperation("备注订单")
     @RequestMapping(value = "/update/note", method = RequestMethod.POST)
     @ResponseBody
-    public CommonResult updateNote(@RequestParam("id") Long id,
-                                   @RequestParam("note") String note,
-                                   @RequestParam("status") Integer status) {
+    public CommonResult updateNote(@ApiParam("订单ID") @RequestParam("id") Long id,
+                                   @ApiParam("备注") @RequestParam("note") String note,
+                                   @ApiParam("订单状态") @RequestParam("status") Integer status) {
         int count = orderService.updateNote(id, note, status);
         if (count > 0) {
             return CommonResult.success(count);
