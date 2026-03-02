@@ -1,8 +1,9 @@
 package com.macro.mall.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.macro.mall.common.exception.Asserts;
 import com.macro.mall.mapper.UmsShopWithdrawApplyMapper;
-import com.macro.mall.model.UmsShopWithdrawApplyExample;
 import com.macro.mall.model.UmsShopWithdrawApply;
 import com.macro.mall.service.UmsShopWithdrawApplyService;
 import com.macro.mall.common.util.ShopContextHolder;
@@ -17,10 +18,8 @@ import java.util.List;
  * 提现申请Service实现
  */
 @Service
-public class UmsShopWithdrawApplyServiceImpl implements UmsShopWithdrawApplyService {
+public class UmsShopWithdrawApplyServiceImpl extends ServiceImpl<UmsShopWithdrawApplyMapper, UmsShopWithdrawApply> implements UmsShopWithdrawApplyService {
 
-    @Autowired
-    private UmsShopWithdrawApplyMapper withdrawApplyMapper;
 
     @Autowired
     private com.macro.mall.mapper.UmsShopAccountFlowMapper shopAccountFlowMapper;
@@ -48,12 +47,12 @@ public class UmsShopWithdrawApplyServiceImpl implements UmsShopWithdrawApplyServ
             Asserts.fail("单次提现金额不超过100万元");
         }
         
-        return withdrawApplyMapper.insert(apply);
+        return this.save(apply) ? 1 : 0;
     }
 
     @Override
     public int audit(Long id, Integer status, String rejectReason, String auditRemark) {
-        UmsShopWithdrawApply apply = withdrawApplyMapper.selectByPrimaryKey(id);
+        UmsShopWithdrawApply apply = this.getById(id);
         if (apply == null) {
             Asserts.fail("提现申请不存在");
         }
@@ -71,12 +70,12 @@ public class UmsShopWithdrawApplyServiceImpl implements UmsShopWithdrawApplyServ
         // 设置审核人信息
         apply.setAuditorId(ShopContextHolder.getShopId());
         
-        return withdrawApplyMapper.updateByPrimaryKey(apply);
+        return this.updateById(apply) ? 1 : 0;
     }
 
     @Override
     public int transfer(Long id, String transferRemark) {
-        UmsShopWithdrawApply apply = withdrawApplyMapper.selectByPrimaryKey(id);
+        UmsShopWithdrawApply apply = this.getById(id);
         if (apply == null) {
             Asserts.fail("提现申请不存在");
         }
@@ -90,28 +89,25 @@ public class UmsShopWithdrawApplyServiceImpl implements UmsShopWithdrawApplyServ
         apply.setTransferRemark(transferRemark);
         apply.setUpdateTime(new Date());
         
-        return withdrawApplyMapper.updateByPrimaryKey(apply);
+        return this.updateById(apply) ? 1 : 0;
     }
 
     @Override
     public UmsShopWithdrawApply getDetail(Long id) {
-        return withdrawApplyMapper.selectByPrimaryKey(id);
+        return this.getById(id);
     }
 
     @Override
     public List<UmsShopWithdrawApply> list(Long shopId, Integer applyStatus, Integer pageNum, Integer pageSize) {
-        UmsShopWithdrawApplyExample example = new UmsShopWithdrawApplyExample();
-        UmsShopWithdrawApplyExample.Criteria criteria = example.createCriteria();
-        
+        QueryWrapper<UmsShopWithdrawApply> wrapper = new QueryWrapper<>();
         if (shopId != null) {
-            criteria.andShopIdEqualTo(shopId);
+            wrapper.eq("shop_id", shopId);
         }
         if (applyStatus != null) {
-            criteria.andApplyStatusEqualTo(applyStatus);
+            wrapper.eq("apply_status", applyStatus);
         }
-        
-        example.setOrderByClause("create_time DESC");
-        return withdrawApplyMapper.selectByExample(example);
+        wrapper.orderByDesc("create_time");
+        return this.list(wrapper);
     }
 
     @Override

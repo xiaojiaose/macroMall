@@ -1,5 +1,6 @@
 package com.macro.mall.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.macro.mall.model.UmsShopWithdrawApply;
 
 import java.util.List;
@@ -7,7 +8,7 @@ import java.util.List;
 /**
  * 提现申请Service
  */
-public interface UmsShopWithdrawApplyService {
+public interface UmsShopWithdrawApplyService extends IService<UmsShopWithdrawApply> {
 
     /**
      * 创建提现申请
