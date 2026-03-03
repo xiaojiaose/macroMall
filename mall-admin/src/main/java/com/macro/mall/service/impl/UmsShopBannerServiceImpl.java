@@ -8,6 +8,8 @@ import com.macro.mall.service.UmsShopBannerService;
 import com.macro.mall.common.util.ShopContextHolder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 
 import java.util.Date;
 import java.util.List;
@@ -16,10 +18,12 @@ import java.util.List;
  * 店铺轮播图Service实现
  */
 @Service
-public class UmsShopBannerServiceImpl implements UmsShopBannerService {
+public class UmsShopBannerServiceImpl extends ServiceImpl<UmsShopBannerMapper, UmsShopBanner> implements UmsShopBannerService {
 
     @Autowired
     private UmsShopBannerMapper bannerMapper;
+
+    
 
     @Override
     public int create(UmsShopBanner banner) {
@@ -28,53 +32,51 @@ public class UmsShopBannerServiceImpl implements UmsShopBannerService {
         banner.setUpdateTime(new Date());
         banner.setStatus(1);
         
-        return bannerMapper.insert(banner);
+        return this.save(banner) ? 1 : 0;
     }
 
     @Override
     public int update(UmsShopBanner banner) {
-        UmsShopBanner dbBanner = bannerMapper.selectByPrimaryKey(banner.getId());
+        UmsShopBanner dbBanner = this.getById(banner.getId());
         if (dbBanner == null) {
             Asserts.fail("轮播图不存在");
         }
         
         banner.setUpdateTime(new Date());
-        return bannerMapper.updateByPrimaryKey(banner);
+        return this.updateById(banner) ? 1 : 0;
     }
 
     @Override
     public int delete(Long id) {
-        UmsShopBanner banner = bannerMapper.selectByPrimaryKey(id);
+        UmsShopBanner banner = this.getById(id);
         if (banner == null) {
             Asserts.fail("轮播图不存在");
         }
-        return bannerMapper.deleteByPrimaryKey(id);
+        return this.removeById(id) ? 1 : 0;
     }
 
     @Override
     public UmsShopBanner getDetail(Long id) {
-        return bannerMapper.selectByPrimaryKey(id);
+        return this.getById(id);
     }
 
     @Override
     public List<UmsShopBanner> list(Long shopId, Integer status, Integer pageNum, Integer pageSize) {
-        UmsShopBannerExample example = new UmsShopBannerExample();
-        UmsShopBannerExample.Criteria criteria = example.createCriteria();
-        
+        // Build dynamic query with MyBatis-Plus wrapper
+        com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<UmsShopBanner> wrapper = new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<>();
         if (shopId != null) {
-            criteria.andShopIdEqualTo(shopId);
+            wrapper.eq("shop_id", shopId);
         }
         if (status != null) {
-            criteria.andStatusEqualTo(status);
+            wrapper.eq("status", status);
         }
-        
-        example.setOrderByClause("sort ASC, create_time DESC");
-        return bannerMapper.selectByExample(example);
+        wrapper.orderByAsc("sort").orderByDesc("create_time");
+        return bannerMapper.selectList(wrapper);
     }
 
     @Override
     public int updateStatus(Long id, Integer status) {
-        UmsShopBanner banner = bannerMapper.selectByPrimaryKey(id);
+        UmsShopBanner banner = this.getById(id);
         if (banner == null) {
             Asserts.fail("轮播图不存在");
         }
@@ -82,6 +84,6 @@ public class UmsShopBannerServiceImpl implements UmsShopBannerService {
         banner.setStatus(status);
         banner.setUpdateTime(new Date());
         
-        return bannerMapper.updateByPrimaryKey(banner);
+        return this.updateById(banner) ? 1 : 0;
     }
 }

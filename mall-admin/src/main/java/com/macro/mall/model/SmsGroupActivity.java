@@ -3,6 +3,7 @@ package com.macro.mall.model;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import com.baomidou.mybatisplus.annotation.*;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -13,10 +14,12 @@ import java.util.Date;
  */
 @Data
 @ApiModel(value = "SmsGroupActivity", description = "拼团活动")
+@TableName("sms_group_activity")
 public class SmsGroupActivity implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @ApiModelProperty(value = "主键ID")
+    @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
     @ApiModelProperty(value = "店铺ID")

@@ -3,11 +3,12 @@ package com.macro.mall.service;
 import com.macro.mall.model.PmsProductFavorite;
 
 import java.util.List;
+import com.baomidou.mybatisplus.extension.service.IService;
 
 /**
  * 商品收藏Service
  */
-public interface PmsProductFavoriteService {
+public interface PmsProductFavoriteService extends IService<PmsProductFavorite> {
 
     /**
      * 添加收藏

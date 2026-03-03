@@ -2,12 +2,13 @@ package com.macro.mall.service.impl;
 
 import com.macro.mall.common.exception.Asserts;
 import com.macro.mall.mapper.PmsProductReviewMapper;
-import com.macro.mall.model.PmsProductReviewExample;
 import com.macro.mall.model.PmsProductReview;
 import com.macro.mall.service.PmsProductReviewService;
 import com.macro.mall.common.util.ShopContextHolder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 
 import java.util.Date;
 import java.util.List;
@@ -16,7 +17,7 @@ import java.util.List;
  * 商品评价Service实现
  */
 @Service
-public class PmsProductReviewServiceImpl implements PmsProductReviewService {
+public class PmsProductReviewServiceImpl extends ServiceImpl<PmsProductReviewMapper, PmsProductReview> implements PmsProductReviewService {
 
     @Autowired
     private PmsProductReviewMapper reviewMapper;
@@ -29,46 +30,45 @@ public class PmsProductReviewServiceImpl implements PmsProductReviewService {
         review.setDeleteStatus(0);
         review.setIsShow(1);
         review.setReplyStatus(0);
-        return reviewMapper.insert(review);
+        return this.save(review) ? 1 : 0;
     }
 
     @Override
     public int delete(Long id) {
-        PmsProductReview review = reviewMapper.selectByPrimaryKey(id);
+        PmsProductReview review = this.getById(id);
         if (review == null) {
             Asserts.fail("评价不存在");
         }
-        return reviewMapper.deleteByPrimaryKey(id);
+        return this.removeById(id) ? 1 : 0;
     }
 
     @Override
     public PmsProductReview getDetail(Long id) {
-        return reviewMapper.selectByPrimaryKey(id);
+        return this.getById(id);
     }
 
     @Override
     public List<PmsProductReview> list(Long productId, Integer starScore, Integer isShow, Integer pageNum, Integer pageSize) {
-        PmsProductReviewExample example = new PmsProductReviewExample();
-        PmsProductReviewExample.Criteria criteria = example.createCriteria();
-        criteria.andDeleteStatusEqualTo(0);
+        QueryWrapper<PmsProductReview> wrapper = new QueryWrapper<>();
+        wrapper.eq("delete_status", 0);
         
         if (productId != null) {
-            criteria.andProductIdEqualTo(productId);
+            wrapper.eq("product_id", productId);
         }
         if (starScore != null) {
-            criteria.andStarScoreEqualTo(starScore);
+            wrapper.eq("star_score", starScore);
         }
         if (isShow != null) {
-            criteria.andIsShowEqualTo(isShow);
+            wrapper.eq("is_show", isShow);
         }
         
-        example.setOrderByClause("create_time DESC");
-        return reviewMapper.selectByExample(example);
+        wrapper.orderByDesc("create_time");
+        return reviewMapper.selectList(wrapper);
     }
 
     @Override
     public int reply(Long id, String replyContent) {
-        PmsProductReview review = reviewMapper.selectByPrimaryKey(id);
+        PmsProductReview review = this.getById(id);
         if (review == null) {
             Asserts.fail("评价不存在");
         }
@@ -79,12 +79,12 @@ public class PmsProductReviewServiceImpl implements PmsProductReviewService {
         review.setShopIdReply(ShopContextHolder.getShopId());
         review.setUpdateTime(new Date());
         
-        return reviewMapper.updateByPrimaryKey(review);
+        return this.updateById(review) ? 1 : 0;
     }
 
     @Override
     public int updateShowStatus(Long id, Integer isShow) {
-        PmsProductReview review = reviewMapper.selectByPrimaryKey(id);
+        PmsProductReview review = this.getById(id);
         if (review == null) {
             Asserts.fail("评价不存在");
         }
@@ -92,12 +92,12 @@ public class PmsProductReviewServiceImpl implements PmsProductReviewService {
         review.setIsShow(isShow);
         review.setUpdateTime(new Date());
         
-        return reviewMapper.updateByPrimaryKey(review);
+        return this.updateById(review) ? 1 : 0;
     }
 
     @Override
     public int deleteReview(Long id) {
-        PmsProductReview review = reviewMapper.selectByPrimaryKey(id);
+        PmsProductReview review = this.getById(id);
         if (review == null) {
             Asserts.fail("评价不存在");
         }
@@ -105,6 +105,6 @@ public class PmsProductReviewServiceImpl implements PmsProductReviewService {
         review.setDeleteStatus(1);
         review.setUpdateTime(new Date());
         
-        return reviewMapper.updateByPrimaryKey(review);
+        return this.updateById(review) ? 1 : 0;
     }
 }

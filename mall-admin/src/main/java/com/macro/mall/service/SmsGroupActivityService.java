@@ -3,11 +3,12 @@ package com.macro.mall.service;
 import com.macro.mall.model.SmsGroupActivity;
 
 import java.util.List;
+import com.baomidou.mybatisplus.extension.service.IService;
 
 /**
  * 拼团活动Service
  */
-public interface SmsGroupActivityService {
+public interface SmsGroupActivityService extends IService<SmsGroupActivity> {
 
     /**
      * 创建拼团活动

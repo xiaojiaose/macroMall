@@ -1,5 +1,7 @@
 package com.macro.mall.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
+
 import com.macro.mall.model.OmsOrder;
 import com.macro.mall.model.OmsOrderSplit;
 
@@ -8,7 +10,7 @@ import com.macro.mall.model.OmsOrderSplit;
  * 将多店铺订单拆分为子订单
  * Created by macro on 2026/3/2.
  */
-public interface OmsOrderSplitService {
+public interface OmsOrderSplitService extends IService<OmsOrderSplit> {
 
     /**
      * 拆分订单

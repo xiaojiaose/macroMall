@@ -3,6 +3,7 @@ package com.macro.mall.model;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import com.baomidou.mybatisplus.annotation.*;
 
 import java.io.Serializable;
 import java.util.Date;
@@ -12,10 +13,12 @@ import java.util.Date;
  */
 @Data
 @ApiModel(value = "PmsProductReview", description = "商品评价")
+@TableName("pms_product_review")
 public class PmsProductReview implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @ApiModelProperty(value = "主键ID")
+    @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
     @ApiModelProperty(value = "店铺ID")

@@ -114,11 +114,12 @@ public class UmsShopWithdrawApplyServiceImpl extends ServiceImpl<UmsShopWithdraw
     public BigDecimal getAvailableAmount(Long shopId) {
         // 从账户流水计算可提现金额: 余额
         // 这里通过查询最后一条账户流水获取当前余额
-        com.macro.mall.model.UmsShopAccountFlowExample example = new com.macro.mall.model.UmsShopAccountFlowExample();
-        example.createCriteria().andShopIdEqualTo(shopId);
-        example.setOrderByClause("create_time DESC");
+        QueryWrapper<com.macro.mall.model.UmsShopAccountFlow> wrapper = new QueryWrapper<>();
+        wrapper.eq("shop_id", shopId);
+        wrapper.orderByDesc("create_time");
+        wrapper.last("LIMIT 1");
         
-        List<com.macro.mall.model.UmsShopAccountFlow> flowList = shopAccountFlowMapper.selectByExample(example);
+        List<com.macro.mall.model.UmsShopAccountFlow> flowList = shopAccountFlowMapper.selectList(wrapper);
         if (flowList != null && !flowList.isEmpty()) {
             return flowList.get(0).getBalance() == null ? BigDecimal.ZERO : flowList.get(0).getBalance();
         }

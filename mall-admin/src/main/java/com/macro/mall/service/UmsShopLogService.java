@@ -1,5 +1,7 @@
 package com.macro.mall.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
+
 import com.github.pagehelper.PageInfo;
 import com.macro.mall.model.UmsShopLog;
 
@@ -7,7 +9,7 @@ import com.macro.mall.model.UmsShopLog;
  * 商户操作日志Service
  * Created by macro on 2026/3/2.
  */
-public interface UmsShopLogService {
+public interface UmsShopLogService extends IService<UmsShopLog> {
 
     /**
      * 记录操作日志

@@ -3,11 +3,12 @@ package com.macro.mall.service;
 import com.macro.mall.model.PmsProductReview;
 
 import java.util.List;
+import com.baomidou.mybatisplus.extension.service.IService;
 
 /**
  * 商品评价Service
  */
-public interface PmsProductReviewService {
+public interface PmsProductReviewService extends IService<PmsProductReview> {
 
     /**
      * 创建评价

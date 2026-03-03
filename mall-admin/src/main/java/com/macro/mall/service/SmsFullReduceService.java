@@ -3,11 +3,12 @@ package com.macro.mall.service;
 import com.macro.mall.model.SmsFullReduce;
 
 import java.util.List;
+import com.baomidou.mybatisplus.extension.service.IService;
 
 /**
  * 满减满折活动Service
  */
-public interface SmsFullReduceService {
+public interface SmsFullReduceService extends IService<SmsFullReduce> {
 
     /**
      * 创建活动

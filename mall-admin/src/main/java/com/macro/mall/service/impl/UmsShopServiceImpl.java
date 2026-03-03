@@ -12,6 +12,8 @@ import com.macro.mall.service.UmsShopLogService;
 import com.macro.mall.service.UmsShopService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
@@ -22,38 +24,40 @@ import java.util.List;
  * Created by macro on 2026/3/2.
  */
 @Service
-public class UmsShopServiceImpl implements UmsShopService {
+public class UmsShopServiceImpl extends ServiceImpl<UmsShopMapper, UmsShop> implements UmsShopService {
     
-    @Autowired
-    private UmsShopMapper shopMapper;
+    
     
     @Autowired
     private UmsShopLogService shopLogService;
-    
+
     @Autowired
     private UmsShopLogMapper shopLogMapper;
+
+    @Autowired
+    private UmsShopMapper shopMapper;
 
     @Override
     public PageInfo<UmsShop> list(Integer status, String shopName, Integer pageNum, Integer pageSize) {
         PageHelper.startPage(pageNum, pageSize);
-        UmsShopExample example = new UmsShopExample();
-        UmsShopExample.Criteria criteria = example.createCriteria();
         
+        // Build dynamic query using MyBatis-Plus wrapper
+        QueryWrapper<UmsShop> wrapper = new QueryWrapper<>();
         if (status != null) {
-            criteria.andShopStatusEqualTo(status);
+            wrapper.eq("shop_status", status);
         }
         if (StrUtil.isNotEmpty(shopName)) {
-            criteria.andShopNameLike("%" + shopName + "%");
+            wrapper.like("shop_name", shopName);
         }
-        example.setOrderByClause("create_time desc");
+        wrapper.orderByDesc("create_time");
         
-        List<UmsShop> list = shopMapper.selectByExample(example);
+        List<UmsShop> list = this.baseMapper.selectList(wrapper);
         return new PageInfo<>(list);
     }
 
     @Override
     public UmsShop getItem(Long id) {
-        return shopMapper.selectByPrimaryKey(id);
+        return this.getById(id);
     }
 
     @Override
@@ -62,25 +66,25 @@ public class UmsShopServiceImpl implements UmsShopService {
         if (shopId == null) {
             return null;
         }
-        return shopMapper.selectByPrimaryKey(shopId);
+        return this.getById(shopId);
     }
 
     @Override
     @Transactional
     public void update(UmsShop shop) {
-        UmsShop dbShop = shopMapper.selectByPrimaryKey(shop.getId());
+        UmsShop dbShop = this.getById(shop.getId());
         if (dbShop == null) {
             Asserts.fail("店铺不存在");
         }
         
         shop.setUpdateTime(new Date());
-        shopMapper.updateByPrimaryKey(shop);
+        this.updateById(shop);
     }
 
     @Override
     @Transactional
     public void freeze(Long id, String reason) {
-        UmsShop shop = shopMapper.selectByPrimaryKey(id);
+        UmsShop shop = this.getById(id);
         if (shop == null) {
             Asserts.fail("店铺不存在");
         }
@@ -90,7 +94,7 @@ public class UmsShopServiceImpl implements UmsShopService {
         
         shop.setShopStatus(2); // 冻结
         shop.setUpdateTime(new Date());
-        shopMapper.updateByPrimaryKey(shop);
+        this.updateById(shop);
         
         // 记录日志
         UmsShopLog log = new UmsShopLog();
@@ -106,7 +110,7 @@ public class UmsShopServiceImpl implements UmsShopService {
     @Override
     @Transactional
     public void unfreeze(Long id, String remark) {
-        UmsShop shop = shopMapper.selectByPrimaryKey(id);
+        UmsShop shop = this.getById(id);
         if (shop == null) {
             Asserts.fail("店铺不存在");
         }
@@ -116,7 +120,7 @@ public class UmsShopServiceImpl implements UmsShopService {
         
         shop.setShopStatus(1); // 营业
         shop.setUpdateTime(new Date());
-        shopMapper.updateByPrimaryKey(shop);
+        this.updateById(shop);
         
         // 记录日志
         UmsShopLog log = new UmsShopLog();
@@ -132,7 +136,7 @@ public class UmsShopServiceImpl implements UmsShopService {
     @Override
     @Transactional
     public void close(Long id, String reason) {
-        UmsShop shop = shopMapper.selectByPrimaryKey(id);
+        UmsShop shop = this.getById(id);
         if (shop == null) {
             Asserts.fail("店铺不存在");
         }
@@ -140,7 +144,7 @@ public class UmsShopServiceImpl implements UmsShopService {
         shop.setShopStatus(0); // 关闭
         shop.setCloseTime(new Date());
         shop.setUpdateTime(new Date());
-        shopMapper.updateByPrimaryKey(shop);
+        this.updateById(shop);
         
         // 记录日志
         UmsShopLog log = new UmsShopLog();
@@ -156,7 +160,7 @@ public class UmsShopServiceImpl implements UmsShopService {
     @Override
     @Transactional
     public void reopen(Long id, String remark) {
-        UmsShop shop = shopMapper.selectByPrimaryKey(id);
+        UmsShop shop = this.getById(id);
         if (shop == null) {
             Asserts.fail("店铺不存在");
         }
@@ -167,7 +171,7 @@ public class UmsShopServiceImpl implements UmsShopService {
         shop.setShopStatus(1); // 营业
         shop.setCloseTime(null);
         shop.setUpdateTime(new Date());
-        shopMapper.updateByPrimaryKey(shop);
+        this.updateById(shop);
         
         // 记录日志
         UmsShopLog log = new UmsShopLog();
@@ -182,9 +186,9 @@ public class UmsShopServiceImpl implements UmsShopService {
 
     @Override
     public UmsShop getByShopCode(String shopCode) {
-        UmsShopExample example = new UmsShopExample();
-        example.createCriteria().andShopCodeEqualTo(shopCode);
-        List<UmsShop> list = shopMapper.selectByExample(example);
+        QueryWrapper<UmsShop> wrapper = new QueryWrapper<>();
+        wrapper.eq("shop_code", shopCode);
+        List<UmsShop> list = shopMapper.selectList(wrapper);
         return list.isEmpty() ? null : list.get(0);
     }
 }

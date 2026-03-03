@@ -2,21 +2,20 @@ package com.macro.mall.service.impl;
 
 import com.macro.mall.common.exception.Asserts;
 import com.macro.mall.mapper.PmsProductFavoriteMapper;
-import com.macro.mall.model.PmsProductFavoriteExample;
 import com.macro.mall.model.PmsProductFavorite;
 import com.macro.mall.service.PmsProductFavoriteService;
 import com.macro.mall.common.util.ShopContextHolder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 
 import java.util.Date;
 import java.util.List;
 
-/**
- * 商品收藏Service实现
- */
 @Service
-public class PmsProductFavoriteServiceImpl implements PmsProductFavoriteService {
+public class PmsProductFavoriteServiceImpl extends ServiceImpl<PmsProductFavoriteMapper, PmsProductFavorite> implements PmsProductFavoriteService {
 
     @Autowired
     private PmsProductFavoriteMapper favoriteMapper;
@@ -25,10 +24,10 @@ public class PmsProductFavoriteServiceImpl implements PmsProductFavoriteService 
     public int add(Long productId) {
         Long memberId = ShopContextHolder.getMemberId();
         
-        // 检查是否已收藏
-        PmsProductFavoriteExample example = new PmsProductFavoriteExample();
-        example.createCriteria().andMemberIdEqualTo(memberId).andProductIdEqualTo(productId);
-        List<PmsProductFavorite> exist = favoriteMapper.selectByExample(example);
+        QueryWrapper<PmsProductFavorite> checkWrapper = new QueryWrapper<>();
+        checkWrapper.eq("member_id", memberId);
+        checkWrapper.eq("product_id", productId);
+        List<PmsProductFavorite> exist = favoriteMapper.selectList(checkWrapper);
         if (!exist.isEmpty()) {
             Asserts.fail("已收藏该商品");
         }
@@ -39,46 +38,48 @@ public class PmsProductFavoriteServiceImpl implements PmsProductFavoriteService 
         favorite.setShopId(ShopContextHolder.getShopId());
         favorite.setCreateTime(new Date());
         
-        return favoriteMapper.insert(favorite);
+        return this.save(favorite) ? 1 : 0;
     }
 
     @Override
     public int cancel(Long productId) {
         Long memberId = ShopContextHolder.getMemberId();
         
-        PmsProductFavoriteExample example = new PmsProductFavoriteExample();
-        example.createCriteria().andMemberIdEqualTo(memberId).andProductIdEqualTo(productId);
+        QueryWrapper<PmsProductFavorite> wrapper = new QueryWrapper<>();
+        wrapper.eq("member_id", memberId);
+        wrapper.eq("product_id", productId);
         
-        return favoriteMapper.deleteByExample(example);
+        return this.remove(wrapper) ? 1 : 0;
     }
 
     @Override
     public boolean checkFavorite(Long productId) {
         Long memberId = ShopContextHolder.getMemberId();
         
-        PmsProductFavoriteExample example = new PmsProductFavoriteExample();
-        example.createCriteria().andMemberIdEqualTo(memberId).andProductIdEqualTo(productId);
-        List<PmsProductFavorite> exist = favoriteMapper.selectByExample(example);
+        QueryWrapper<PmsProductFavorite> wrapper = new QueryWrapper<>();
+        wrapper.eq("member_id", memberId);
+        wrapper.eq("product_id", productId);
+        List<PmsProductFavorite> exist = favoriteMapper.selectList(wrapper);
         
         return !exist.isEmpty();
     }
 
     @Override
     public List<PmsProductFavorite> list(Long memberId, Integer pageNum, Integer pageSize) {
-        PmsProductFavoriteExample example = new PmsProductFavoriteExample();
+        QueryWrapper<PmsProductFavorite> wrapper = new QueryWrapper<>();
         if (memberId != null) {
-            example.createCriteria().andMemberIdEqualTo(memberId);
+            wrapper.eq("member_id", memberId);
         }
-        example.setOrderByClause("create_time DESC");
+        wrapper.orderByDesc("create_time");
         
-        return favoriteMapper.selectByExample(example);
+        return favoriteMapper.selectList(wrapper);
     }
 
     @Override
     public int getCount(Long memberId) {
-        PmsProductFavoriteExample example = new PmsProductFavoriteExample();
-        example.createCriteria().andMemberIdEqualTo(memberId);
+        QueryWrapper<PmsProductFavorite> wrapper = new QueryWrapper<>();
+        wrapper.eq("member_id", memberId);
         
-        return (int) favoriteMapper.countByExample(example);
+        return Math.toIntExact(this.count(wrapper));
     }
 }

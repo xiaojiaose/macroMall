@@ -1,5 +1,7 @@
 package com.macro.mall.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
+
 import com.github.pagehelper.PageInfo;
 import com.macro.mall.model.UmsMerchantApply;
 import com.macro.mall.model.UmsShop;
@@ -8,7 +10,7 @@ import com.macro.mall.model.UmsShop;
  * 商户入驻申请Service
  * Created by macro on 2026/3/2.
  */
-public interface UmsMerchantApplyService {
+public interface UmsMerchantApplyService extends IService<UmsMerchantApply> {
 
     /**
      * 提交入驻申请

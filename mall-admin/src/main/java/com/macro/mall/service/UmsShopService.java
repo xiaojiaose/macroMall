@@ -1,5 +1,7 @@
 package com.macro.mall.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
+
 import com.github.pagehelper.PageInfo;
 import com.macro.mall.model.UmsShop;
 
@@ -7,7 +9,7 @@ import com.macro.mall.model.UmsShop;
  * 店铺管理Service
  * Created by macro on 2026/3/2.
  */
-public interface UmsShopService {
+public interface UmsShopService extends IService<UmsShop> {
 
     /**
      * 分页查询店铺列表

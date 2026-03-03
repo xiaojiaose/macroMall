@@ -17,6 +17,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -29,12 +31,11 @@ import java.util.List;
  * Created by macro on 2026/3/2.
  */
 @Service
-public class UmsMerchantApplyServiceImpl implements UmsMerchantApplyService {
+public class UmsMerchantApplyServiceImpl extends ServiceImpl<UmsMerchantApplyMapper, UmsMerchantApply> implements UmsMerchantApplyService {
     
     private static final Logger LOGGER = LoggerFactory.getLogger(UmsMerchantApplyServiceImpl.class);
     
-    @Autowired
-    private UmsMerchantApplyMapper merchantApplyMapper;
+    
     
     @Autowired
     private UmsShopMapper shopMapper;
@@ -47,6 +48,9 @@ public class UmsMerchantApplyServiceImpl implements UmsMerchantApplyService {
     
     @Autowired
     private UmsAdminService adminService;
+
+    @Autowired
+    private UmsMerchantApplyMapper merchantApplyMapper;
 
     @Override
     @Transactional
@@ -62,7 +66,7 @@ public class UmsMerchantApplyServiceImpl implements UmsMerchantApplyService {
         apply.setApplyStatus(0); // 待审核
         apply.setCreateTime(new Date());
         
-        merchantApplyMapper.insert(apply);
+        this.save(apply);
         
         // 记录日志
         UmsShopLog log = new UmsShopLog();
@@ -89,21 +93,28 @@ public class UmsMerchantApplyServiceImpl implements UmsMerchantApplyService {
         if (StrUtil.isNotEmpty(shopName)) {
             criteria.andShopNameLike("%" + shopName + "%");
         }
-        example.setOrderByClause("create_time desc");
-        
-        List<UmsMerchantApply> list = merchantApplyMapper.selectByExample(example);
+        // Build dynamic query using MyBatis-Plus wrapper
+        com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<UmsMerchantApply> wrapper = new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<>();
+        if (status != null) {
+            wrapper.eq("apply_status", status);
+        }
+        if (StrUtil.isNotEmpty(shopName)) {
+            wrapper.like("shop_name", "%" + shopName + "%");
+        }
+        wrapper.orderByDesc("create_time");
+        List<UmsMerchantApply> list = merchantApplyMapper.selectList(wrapper);
         return new PageInfo<>(list);
     }
 
     @Override
     public UmsMerchantApply getItem(Long id) {
-        return merchantApplyMapper.selectByPrimaryKey(id);
+        return this.getById(id);
     }
 
     @Override
     @Transactional
     public UmsShop approve(Long id, String remark) {
-        UmsMerchantApply apply = merchantApplyMapper.selectByPrimaryKey(id);
+        UmsMerchantApply apply = this.getById(id);
         if (apply == null) {
             Asserts.fail("申请不存在");
         }
@@ -117,9 +128,9 @@ public class UmsMerchantApplyServiceImpl implements UmsMerchantApplyService {
         shop.setShopStatus(1); // 营业
         shop.setAccountStatus(1); // 启用
         shop.setFrozenAmount(BigDecimal.ZERO);
-        shop.setCommissionRate(BigDecimal.valueOf(5)); // 默认5%抽成
-        shop.setSettlementCycle(7); // 默认7天结算
-        shop.setShopLevel(1); // 普通店铺
+        shop.setCommissionRate(BigDecimal.valueOf(5));
+        shop.setSettlementCycle(7);
+        shop.setShopLevel(1);
         shop.setOpenTime(new Date());
         shop.setCreateTime(new Date());
         shop.setUpdateTime(new Date());
@@ -151,7 +162,7 @@ public class UmsMerchantApplyServiceImpl implements UmsMerchantApplyService {
         apply.setAuditTime(new Date());
         apply.setAuditRemark(remark);
         apply.setUpdateTime(new Date());
-        merchantApplyMapper.updateByPrimaryKey(apply);
+        this.updateById(apply);
         
         // 6. 记录日志
         UmsShopLog log = new UmsShopLog();
@@ -169,7 +180,7 @@ public class UmsMerchantApplyServiceImpl implements UmsMerchantApplyService {
     @Override
     @Transactional
     public void reject(Long id, String reason, String remark) {
-        UmsMerchantApply apply = merchantApplyMapper.selectByPrimaryKey(id);
+        UmsMerchantApply apply = this.getById(id);
         if (apply == null) {
             Asserts.fail("申请不存在");
         }
@@ -182,7 +193,7 @@ public class UmsMerchantApplyServiceImpl implements UmsMerchantApplyService {
         apply.setAuditTime(new Date());
         apply.setAuditRemark(remark);
         apply.setUpdateTime(new Date());
-        merchantApplyMapper.updateByPrimaryKey(apply);
+        this.updateById(apply);
         
         // 记录日志
         UmsShopLog log = new UmsShopLog();
@@ -198,7 +209,7 @@ public class UmsMerchantApplyServiceImpl implements UmsMerchantApplyService {
     @Override
     @Transactional
     public void withdraw(Long id) {
-        UmsMerchantApply apply = merchantApplyMapper.selectByPrimaryKey(id);
+        UmsMerchantApply apply = this.getById(id);
         if (apply == null) {
             Asserts.fail("申请不存在");
         }
@@ -208,14 +219,14 @@ public class UmsMerchantApplyServiceImpl implements UmsMerchantApplyService {
         
         apply.setApplyStatus(3); // 已撤回
         apply.setUpdateTime(new Date());
-        merchantApplyMapper.updateByPrimaryKey(apply);
+        this.updateById(apply);
     }
 
     @Override
     public UmsMerchantApply getByApplyNo(String applyNo) {
-        UmsMerchantApplyExample example = new UmsMerchantApplyExample();
-        example.createCriteria().andApplyNoEqualTo(applyNo);
-        List<UmsMerchantApply> list = merchantApplyMapper.selectByExample(example);
+        QueryWrapper<UmsMerchantApply> wrapper = new QueryWrapper<>();
+        wrapper.eq("apply_no", applyNo);
+        List<UmsMerchantApply> list = merchantApplyMapper.selectList(wrapper);
         return list.isEmpty() ? null : list.get(0);
     }
 }

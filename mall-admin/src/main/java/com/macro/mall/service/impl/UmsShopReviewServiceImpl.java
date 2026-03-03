@@ -2,21 +2,19 @@ package com.macro.mall.service.impl;
 
 import com.macro.mall.common.exception.Asserts;
 import com.macro.mall.mapper.UmsShopReviewMapper;
-import com.macro.mall.model.UmsShopReviewExample;
 import com.macro.mall.model.UmsShopReview;
 import com.macro.mall.service.UmsShopReviewService;
 import com.macro.mall.common.util.ShopContextHolder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 
 import java.util.Date;
 import java.util.List;
 
-/**
- * 店铺评价Service实现
- */
 @Service
-public class UmsShopReviewServiceImpl implements UmsShopReviewService {
+public class UmsShopReviewServiceImpl extends ServiceImpl<UmsShopReviewMapper, UmsShopReview> implements UmsShopReviewService {
 
     @Autowired
     private UmsShopReviewMapper reviewMapper;
@@ -29,37 +27,36 @@ public class UmsShopReviewServiceImpl implements UmsShopReviewService {
         review.setDeleteStatus(0);
         review.setIsShow(1);
         review.setReplyStatus(0);
-        return reviewMapper.insert(review);
+        return this.save(review) ? 1 : 0;
     }
 
     @Override
     public UmsShopReview getDetail(Long id) {
-        return reviewMapper.selectByPrimaryKey(id);
+        return this.getById(id);
     }
 
     @Override
     public List<UmsShopReview> list(Long shopId, Integer score, Integer isShow, Integer pageNum, Integer pageSize) {
-        UmsShopReviewExample example = new UmsShopReviewExample();
-        UmsShopReviewExample.Criteria criteria = example.createCriteria();
-        criteria.andDeleteStatusEqualTo(0);
+        QueryWrapper<UmsShopReview> wrapper = new QueryWrapper<>();
+        wrapper.eq("delete_status", 0);
         
         if (shopId != null) {
-            criteria.andShopIdEqualTo(shopId);
+            wrapper.eq("shop_id", shopId);
         }
         if (score != null) {
-            criteria.andTotalScoreEqualTo(score);
+            wrapper.eq("total_score", score);
         }
         if (isShow != null) {
-            criteria.andIsShowEqualTo(isShow);
+            wrapper.eq("is_show", isShow);
         }
         
-        example.setOrderByClause("create_time DESC");
-        return reviewMapper.selectByExample(example);
+        wrapper.orderByDesc("create_time");
+        return reviewMapper.selectList(wrapper);
     }
 
     @Override
     public int reply(Long id, String replyContent) {
-        UmsShopReview review = reviewMapper.selectByPrimaryKey(id);
+        UmsShopReview review = this.getById(id);
         if (review == null) {
             Asserts.fail("评价不存在");
         }
@@ -69,12 +66,12 @@ public class UmsShopReviewServiceImpl implements UmsShopReviewService {
         review.setReplyStatus(1);
         review.setUpdateTime(new Date());
         
-        return reviewMapper.updateByPrimaryKey(review);
+        return this.updateById(review) ? 1 : 0;
     }
 
     @Override
     public int updateShowStatus(Long id, Integer isShow) {
-        UmsShopReview review = reviewMapper.selectByPrimaryKey(id);
+        UmsShopReview review = this.getById(id);
         if (review == null) {
             Asserts.fail("评价不存在");
         }
@@ -82,6 +79,6 @@ public class UmsShopReviewServiceImpl implements UmsShopReviewService {
         review.setIsShow(isShow);
         review.setUpdateTime(new Date());
         
-        return reviewMapper.updateByPrimaryKey(review);
+        return this.updateById(review) ? 1 : 0;
     }
 }

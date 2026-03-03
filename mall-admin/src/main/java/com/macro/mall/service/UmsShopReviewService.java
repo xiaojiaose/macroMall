@@ -3,11 +3,12 @@ package com.macro.mall.service;
 import com.macro.mall.model.UmsShopReview;
 
 import java.util.List;
+import com.baomidou.mybatisplus.extension.service.IService;
 
 /**
  * 店铺评价Service
  */
-public interface UmsShopReviewService {
+public interface UmsShopReviewService extends IService<UmsShopReview> {
 
     /**
      * 创建店铺评价

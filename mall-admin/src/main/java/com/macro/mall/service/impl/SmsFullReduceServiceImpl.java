@@ -8,6 +8,8 @@ import com.macro.mall.service.SmsFullReduceService;
 import com.macro.mall.common.util.ShopContextHolder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 
 import java.util.Date;
 import java.util.List;
@@ -16,8 +18,7 @@ import java.util.List;
  * 满减满折活动Service实现
  */
 @Service
-public class SmsFullReduceServiceImpl implements SmsFullReduceService {
-
+public class SmsFullReduceServiceImpl extends ServiceImpl<SmsFullReduceMapper, SmsFullReduce> implements SmsFullReduceService {
     @Autowired
     private SmsFullReduceMapper fullReduceMapper;
 
@@ -27,60 +28,56 @@ public class SmsFullReduceServiceImpl implements SmsFullReduceService {
         fullReduce.setCreateTime(new Date());
         fullReduce.setUpdateTime(new Date());
         fullReduce.setStatus(0);
-        return fullReduceMapper.insert(fullReduce);
+        return this.save(fullReduce) ? 1 : 0;
     }
 
     @Override
     public int update(SmsFullReduce fullReduce) {
-        SmsFullReduce dbFullReduce = fullReduceMapper.selectByPrimaryKey(fullReduce.getId());
+        SmsFullReduce dbFullReduce = this.getById(fullReduce.getId());
         if (dbFullReduce == null) {
             Asserts.fail("活动不存在");
         }
         
         fullReduce.setUpdateTime(new Date());
-        return fullReduceMapper.updateByPrimaryKey(fullReduce);
+        return this.updateById(fullReduce) ? 1 : 0;
     }
 
     @Override
     public int delete(Long id) {
-        SmsFullReduce fullReduce = fullReduceMapper.selectByPrimaryKey(id);
+        SmsFullReduce fullReduce = this.getById(id);
         if (fullReduce == null) {
             Asserts.fail("活动不存在");
         }
-        return fullReduceMapper.deleteByPrimaryKey(id);
+        return this.removeById(id) ? 1 : 0;
     }
 
     @Override
     public SmsFullReduce getDetail(Long id) {
-        return fullReduceMapper.selectByPrimaryKey(id);
+        return this.getById(id);
     }
 
     @Override
     public List<SmsFullReduce> list(Long shopId, Integer status, Integer pageNum, Integer pageSize) {
-        SmsFullReduceExample example = new SmsFullReduceExample();
-        SmsFullReduceExample.Criteria criteria = example.createCriteria();
-        
+        QueryWrapper<SmsFullReduce> wrapper = new QueryWrapper<>();
         if (shopId != null) {
-            criteria.andShopIdEqualTo(shopId);
+            wrapper.eq("shop_id", shopId);
         }
         if (status != null) {
-            criteria.andStatusEqualTo(status);
+            wrapper.eq("status", status);
         }
-        
-        example.setOrderByClause("create_time DESC");
-        return fullReduceMapper.selectByExample(example);
+        wrapper.orderByDesc("create_time");
+        return fullReduceMapper.selectList(wrapper);
     }
 
     @Override
     public int updateStatus(Long id, Integer status) {
-        SmsFullReduce fullReduce = fullReduceMapper.selectByPrimaryKey(id);
+        SmsFullReduce fullReduce = this.getById(id);
         if (fullReduce == null) {
             Asserts.fail("活动不存在");
         }
         
         fullReduce.setStatus(status);
         fullReduce.setUpdateTime(new Date());
-        
-        return fullReduceMapper.updateByPrimaryKey(fullReduce);
+        return this.updateById(fullReduce) ? 1 : 0;
     }
 }

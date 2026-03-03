@@ -15,6 +15,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -27,7 +29,7 @@ import java.util.stream.Collectors;
  * Created by macro on 2026/3/2.
  */
 @Service
-public class OmsOrderSplitServiceImpl implements OmsOrderSplitService {
+public class OmsOrderSplitServiceImpl extends ServiceImpl<OmsOrderSplitMapper, OmsOrderSplit> implements OmsOrderSplitService {
     
     private static final Logger LOGGER = LoggerFactory.getLogger(OmsOrderSplitServiceImpl.class);
     
@@ -36,9 +38,11 @@ public class OmsOrderSplitServiceImpl implements OmsOrderSplitService {
     
     @Autowired
     private OmsOrderItemMapper orderItemMapper;
-    
+
     @Autowired
     private OmsOrderSplitMapper orderSplitMapper;
+    
+    
     
 
     @Override
@@ -83,7 +87,7 @@ public class OmsOrderSplitServiceImpl implements OmsOrderSplitService {
         // 更新父订单状态
         order.setSplitStatus(2); // 已拆单
         order.setSplitTime(new Date());
-        orderMapper.updateByPrimaryKey(order);
+        orderMapper.updateByPrimaryKeySelective(order);
         
         LOGGER.info("订单拆分完成: orderId={}, 子订单数={}", order.getId(), splitCount);
         return true;
@@ -130,7 +134,7 @@ public class OmsOrderSplitServiceImpl implements OmsOrderSplitService {
         split.setCreateTime(new Date());
         
         // 保存子订单到数据库
-        orderSplitMapper.insert(split);
+        this.save(split);
         
         return split;
     }
@@ -158,15 +162,14 @@ public class OmsOrderSplitServiceImpl implements OmsOrderSplitService {
 
     @Override
     public List<OmsOrderSplit> getSplitList(Long orderId) {
-        OmsOrderSplitExample example = new OmsOrderSplitExample();
-        example.createCriteria().andOrderIdEqualTo(orderId).andDeleteStatusEqualTo(0);
-        example.setOrderByClause("create_time DESC");
-        return orderSplitMapper.selectByExample(example);
+        QueryWrapper<OmsOrderSplit> wrapper = new QueryWrapper<>();
+        wrapper.eq("order_id", orderId).eq("delete_status", 0).orderByDesc("create_time");
+        return orderSplitMapper.selectList(wrapper);
     }
 
     @Override
     public OmsOrderSplit getSplitDetail(Long splitId) {
-        return orderSplitMapper.selectByPrimaryKey(splitId);
+        return this.getById(splitId);
     }
 
 

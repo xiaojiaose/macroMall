@@ -3,11 +3,12 @@ package com.macro.mall.service;
 import com.macro.mall.model.UmsShopBanner;
 
 import java.util.List;
+import com.baomidou.mybatisplus.extension.service.IService;
 
 /**
  * 店铺轮播图Service
  */
-public interface UmsShopBannerService {
+public interface UmsShopBannerService extends IService<UmsShopBanner> {
 
     /**
      * 创建轮播图
