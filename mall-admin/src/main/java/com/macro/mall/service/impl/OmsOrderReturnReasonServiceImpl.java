@@ -5,11 +5,12 @@ import com.macro.mall.mapper.OmsOrderReturnReasonMapper;
 import com.macro.mall.model.OmsOrderReturnReason;
 import com.macro.mall.model.OmsOrderReturnReasonExample;
 import com.macro.mall.service.OmsOrderReturnReasonService;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import java.util.Date;
-import java.util.List;
 
 /**
  * 订单原因管理Service实现类
@@ -21,7 +22,7 @@ public class OmsOrderReturnReasonServiceImpl implements OmsOrderReturnReasonServ
     private OmsOrderReturnReasonMapper returnReasonMapper;
     @Override
     public int create(OmsOrderReturnReason returnReason) {
-        returnReason.setCreateTime(new Date());
+        returnReason.setCreateTime(LocalDateTime.now());
         return returnReasonMapper.insert(returnReason);
     }
 
